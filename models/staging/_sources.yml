@@ -1,0 +1,129 @@
+version: 2
+
+sources:
+  - name: HITESH
+    database: DATAEXPERT_STUDENT
+    schema: HITESH
+    tables:
+      - name: OPENSKY_STATE_VECTORS
+        description: "Live aircraft state vectors — position, velocity, altitude snapshots"
+        columns:
+          - name: icao24
+            tests:
+              - not_null
+          - name: snapshot_time
+            tests:
+              - not_null
+          - name: latitude
+            tests:
+              - coordinate_range:
+                  min_value: -90
+                  max_value: 90
+          - name: longitude
+            tests:
+              - coordinate_range:
+                  min_value: -180
+                  max_value: 180
+          - name: velocity
+            tests:
+              - velocity_range:
+                  config:
+                    severity: warn
+          - name: baro_altitude
+            tests:
+              - altitude_range
+          - name: position_source
+            tests:
+              - valid_position_source
+          - name: category
+            tests:
+              - valid_category
+
+      - name: OPENSKY_FLIGHTS
+        description: "Historical flight records with departure/arrival airport estimates"
+        columns:
+          - name: icao24
+            tests:
+              - not_null
+          - name: first_seen
+            tests:
+              - not_null
+          - name: last_seen
+            tests:
+              - not_null
+        tests:
+          - flight_duration_check:
+              config:
+                severity: warn
+
+      - name: OPENSKY_ARRIVALS
+        description: "Airport arrival records"
+        columns:
+          - name: icao24
+            tests:
+              - not_null
+          - name: first_seen
+            tests:
+              - not_null
+          - name: est_arrival_airport
+            tests:
+              - not_null
+          - name: queried_airport
+            tests:
+              - not_null
+
+      - name: OPENSKY_DEPARTURES
+        description: "Airport departure records"
+        columns:
+          - name: icao24
+            tests:
+              - not_null
+          - name: first_seen
+            tests:
+              - not_null
+          - name: est_departure_airport
+            tests:
+              - not_null
+          - name: queried_airport
+            tests:
+              - not_null
+
+      - name: OPENSKY_TRACKS
+        description: "Trajectory waypoints for individual flights"
+        columns:
+          - name: icao24
+            tests:
+              - not_null
+          - name: start_time
+            tests:
+              - not_null
+          - name: track_timestamp
+            tests:
+              - not_null
+          - name: latitude
+            tests:
+              - coordinate_range:
+                  min_value: -90
+                  max_value: 90
+          - name: longitude
+            tests:
+              - coordinate_range:
+                  min_value: -180
+                  max_value: 180
+
+      - name: OPENSKY_AIRPORTS
+        description: "Reference table of monitored airports"
+        columns:
+          - name: icao
+            tests:
+              - not_null
+              - unique
+          - name: name
+            tests:
+              - not_null
+          - name: latitude
+            tests:
+              - not_null
+          - name: longitude
+            tests:
+              - not_null
