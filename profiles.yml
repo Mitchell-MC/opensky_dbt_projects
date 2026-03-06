@@ -3,15 +3,15 @@ opensky:
   outputs:
     dev:
       type: snowflake
-      account: aab46027.us-west-2
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'aab46027.us-west-2') }}"
 
       # User/password auth
-      user: dataexpert_student
-      password: DataExpert123!
+      user: "{{ env_var('SNOWFLAKE_USER', 'dataexpert_student') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', 'DataExpert123!') }}"
 
-      role: ALL_USERS_ROLE
-      database: DATAEXPERT_STUDENT
-      warehouse: COMPUTE_WH
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ALL_USERS_ROLE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'DATAEXPERT_STUDENT') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'COMPUTE_WH') }}"
       schema: "{{ env_var('DBT_SCHEMA')}}"
       threads: 1
       client_session_keep_alive: False
